@@ -13,8 +13,10 @@ another project, copy `addons/godot_ai_assistant` into that project's
 `addons/` directory, open the project in the editor, and enable
 **Godot AI Assistant** in **Project > Project Settings > Plugins**.
 
-The dock supports GitHub Models, OpenAI, and Gemini. Set the corresponding
-environment variable before starting Godot:
+The dock supports GitHub Models, OpenAI, and Gemini. Select a provider and paste
+its API key into the masked **API key** field in the dock. The key stays in
+memory only and is cleared when Godot closes. Alternatively, set the
+corresponding environment variable before starting Godot:
 
 | Provider | Environment variable |
 | --- | --- |
@@ -25,8 +27,7 @@ environment variable before starting Godot:
 Model names are editable in the dock. The assistant sends the prompt only by
 default. It sends selected script text only when **Include selected script
 text** is enabled; it never applies generated code to the project. API keys are
-read from the process environment and are not saved in project or editor
-settings.
+not saved in project or editor settings.
 
 ## AI pull request review
 
