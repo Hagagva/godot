@@ -11,6 +11,7 @@ const PROVIDER_KEYS := [
 ]
 
 var provider: OptionButton
+var api_key_input: LineEdit
 var model: LineEdit
 var prompt: TextEdit
 var include_selection: CheckBox
@@ -39,6 +40,18 @@ func _ready() -> void:
 		provider.add_item(provider_name)
 	provider.item_selected.connect(_on_provider_selected)
 	add_child(provider)
+
+	var api_key_label := Label.new()
+	api_key_label.text = "API key"
+	add_child(api_key_label)
+
+	api_key_input = LineEdit.new()
+	api_key_input.placeholder_text = "Enter your provider API key"
+	api_key_input.secret = true
+	api_key_input.secret_character = "*"
+	api_key_input.clear_button_enabled = true
+	api_key_input.text_submitted.connect(_on_api_key_submitted)
+	add_child(api_key_input)
 
 	model = LineEdit.new()
 	model.placeholder_text = "Model name"
@@ -77,11 +90,15 @@ func _ready() -> void:
 	http_request.request_completed.connect(_on_request_completed)
 	add_child(http_request)
 
-	status_label.text = "Your prompt is sent to the selected provider."
+	status_label.text = "Enter an API key above. Keys are not saved when Godot closes."
 
 
 func _on_provider_selected(index: int) -> void:
 	model.text = DEFAULT_MODELS[index]
+
+
+func _on_api_key_submitted(_value: String) -> void:
+	prompt.grab_focus()
 
 
 func _send_prompt() -> void:
@@ -91,9 +108,11 @@ func _send_prompt() -> void:
 		return
 
 	var provider_index := provider.selected
-	var api_key := OS.get_environment(PROVIDER_KEYS[provider_index]).strip_edges()
+	var api_key := api_key_input.text.strip_edges()
 	if api_key.is_empty():
-		_set_status("Set the %s environment variable and restart Godot." % PROVIDER_KEYS[provider_index])
+		api_key = OS.get_environment(PROVIDER_KEYS[provider_index]).strip_edges()
+	if api_key.is_empty():
+		_set_status("Enter an API key above, or set %s before starting Godot." % PROVIDER_KEYS[provider_index])
 		return
 
 	var user_message := question
